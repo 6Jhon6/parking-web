@@ -1,21 +1,20 @@
 <?php
-include("./vista/header.php"); 
+include("./vista/header.php");
 include("./controlador/conexion.php");
 date_default_timezone_set('America/Lima');
 
 
 try {
-    $stmt = $pdo->query("SELECT DISTINCT empresa 
+  $stmt = $pdo->query("SELECT DISTINCT empresa 
       FROM vehiculo 
       WHERE empresa IS NOT NULL 
         AND empresa != '' 
         AND empresa REGEXP '[A-Za-z]'  
       ORDER BY empresa ASC");
 
-    $empresas = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
+  $empresas = $stmt->fetchAll(PDO::FETCH_COLUMN);
 } catch (PDOException $e) {
-    die("Error en la consulta: " . $e->getMessage());
+  die("Error en la consulta: " . $e->getMessage());
 }
 ?>
 
@@ -26,9 +25,9 @@ try {
   <form method="POST" id="form-principal">
     <div class="section-row">
       <!-- Conductor -->
-      <fieldset style="display: none;">
-        <legend>Conductor</legend>
-        <div class="field-column">
+      <fieldset id="fieldsetConductor" style="display:none;">
+        <legend></legend>
+        <div id="conductorFormContent" class="field-column">
           <div class="search-row">
             <i class="fa-solid fa-magnifying-glass"></i>
             <input type="search" id="buscarDniConductor" name="buscarDniConductor" placeholder="Buscar por DNI...">
@@ -56,68 +55,73 @@ try {
         </div>
       </fieldset>
 
+      <button type="button" id="toggleFormBtn" style="position: absolute;">Ver Conductor</button>
       <!-- Vehículo -->
-      <fieldset>
-        <legend>Vehículo</legend>
-        <div style="align-items: center;">
-          <select id="empresaCombo" style="margin-bottom: 10px;">
-            <option value="PARTICULAR">Particular</option>
-            <option value="SHON">Shon</option>
-            <option value="OTROS">Otros</option>
-          </select>
-          <div class="input-icon">
-            <i class="fa-solid fa-arrow-up-9-1"></i>
-            <input type="text" id="inputShon" placeholder="Número" style="display:none;">
-          </div>
-          <div class="input-icon">
-            <i class="fa-solid fa-truck"></i>
-            <input list="listaEmpresas" id="inputOtros" placeholder="Nombre empresa" style="display:none;">
-            <datalist id="listaEmpresas">
-              <?php foreach ($empresas as $empresa): ?>
-                <option value="<?php echo htmlspecialchars($empresa); ?>"></option>
-              <?php endforeach; ?>
-            </datalist>
-          </div>
-        </div>
-        <div class="field-column">
-          <div class="search-row">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="search" id="buscarPlaca" name="buscarPlaca" placeholder="Buscar por placa...">
-            <button type="button" id="btnBuscarVehiculo" class="buscar-btn">Buscar</button>
-          </div>
-          <input type="hidden" name="id_vehiculo" id="idVehiculo">
-          <div class="field-row">
-            <div class="input-icon">
-              <i class="fa-solid fa-car"></i>
-              <input type="text" id="placa1" name="placa" placeholder="Placa 1" required>
-            </div>
-            <div class="input-icon">
-              <i class="fa-solid fa-car"></i>
-              <input type="text" id="placa2" placeholder="Placa Opcional">
-            </div>
-          </div>
-          <div class="input-icon">
-            <i class="fa-solid fa-car-side"></i>
-            <select id="tipoVehiculo" style="width: 100%; padding-left: 35px;">
-              <option value="semi_trailer">Semi Trailer</option>
-              <option value="camion_remolque">Camion y Remolque</option>
-              <option value="tracto">Tracto</option>
-              <option value="semi_remolque">Semi Remolque</option>
-              <option value="camion_furgon">Camion Furgon</option>
-              <option value="remolque">Remolque</option>
-              <option value="camion_mediano">Camion Mediano</option>
-              <option value="camion_chico">Camion Chico</option>
-              <option value="camioneta">Camioneta</option>
-              <option value="auto">Auto</option>
+      <fieldset id="fieldsetVehiculo">
+        <legend style="display:flex;align-items:center;justify-content:space-between;">
+          
+        </legend>
+        <div id="vehiculoFormContent">
+          <div style="align-items: center;">
+            <select id="empresaCombo" style="margin-bottom: 10px;">
+              <option value="PARTICULAR">Particular</option>
+              <option value="SHON">Shon</option>
+              <option value="OTROS">Otros</option>
             </select>
-          </div>
-          <div class="field-row">
-
             <div class="input-icon">
-              <i class="fa-solid fa-dollar-sign"></i>
-              <input type="text" id="precioVehiculo" placeholder="Precio" required readonly>
+              <i class="fa-solid fa-arrow-up-9-1"></i>
+              <input type="text" id="inputShon" placeholder="Número" style="display:none;">
             </div>
-            <input type="hidden" id="precioDiario">
+            <div class="input-icon">
+              <i class="fa-solid fa-truck"></i>
+              <input list="listaEmpresas" id="inputOtros" placeholder="Nombre empresa" style="display:none;">
+              <datalist id="listaEmpresas">
+                <?php foreach ($empresas as $empresa): ?>
+                  <option value="<?php echo htmlspecialchars($empresa); ?>"></option>
+                <?php endforeach; ?>
+              </datalist>
+            </div>
+          </div>
+          <div class="field-column">
+            <div class="search-row">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="search" id="buscarPlaca" name="buscarPlaca" placeholder="Buscar por placa...">
+              <button type="button" id="btnBuscarVehiculo" class="buscar-btn">Buscar</button>
+            </div>
+            <input type="hidden" name="id_vehiculo" id="idVehiculo">
+            <div class="field-row">
+              <div class="input-icon">
+                <i class="fa-solid fa-car"></i>
+                <input type="text" id="placa1" name="placa" placeholder="Placa 1" required>
+              </div>
+              <div class="input-icon">
+                <i class="fa-solid fa-car"></i>
+                <input type="text" id="placa2" placeholder="Placa Opcional">
+              </div>
+            </div>
+            <div class="input-icon">
+              <i class="fa-solid fa-car-side"></i>
+              <select id="tipoVehiculo" style="width: 100%; padding-left: 35px;">
+                <option value="semi_trailer">Semi Trailer</option>
+                <option value="camion_remolque">Camion y Remolque</option>
+                <option value="tracto">Tracto</option>
+                <option value="semi_remolque">Semi Remolque</option>
+                <option value="camion_furgon">Camion Furgon</option>
+                <option value="remolque">Remolque</option>
+                <option value="camion_mediano">Camion Mediano</option>
+                <option value="camion_chico">Camion Chico</option>
+                <option value="camioneta">Camioneta</option>
+                <option value="auto">Auto</option>
+              </select>
+            </div>
+            <div class="field-row">
+
+              <div class="input-icon">
+                <i class="fa-solid fa-dollar-sign"></i>
+                <input type="text" id="precioVehiculo" placeholder="Precio" required readonly>
+              </div>
+              <input type="hidden" id="precioDiario">
+            </div>
           </div>
         </div>
       </fieldset>
@@ -244,11 +248,11 @@ try {
         document.getElementById("buscarDniConductor").value = document.getElementById("dniConductor").value;
         await buscarConductor();
       } */
-     /* if (dataConductor.includes("Ya Registrado")) {
-        document.getElementById("buscarDniConductor").value = document.getElementById("dniConductor").value;
-        await buscarConductor();
-      } */
-     
+      /* if (dataConductor.includes("Ya Registrado")) {
+         document.getElementById("buscarDniConductor").value = document.getElementById("dniConductor").value;
+         await buscarConductor();
+       } */
+
       if (dataVehiculo.includes("Registro exitoso")) {
         let placaSinGuion = document.getElementById("placa1").value.replace(/-/g, "").toUpperCase();
         let placaFormateada = placaSinGuion.slice(0, 3) + "-" + placaSinGuion.slice(3);
@@ -266,7 +270,7 @@ try {
       /* const id_conductor = document.getElementById("idConductor").value; */
       const id_vehiculo = document.getElementById("idVehiculo").value;
 
-      if (/* id_conductor != 0 && */ id_vehiculo != 0) {
+      if ( /* id_conductor != 0 && */ id_vehiculo != 0) {
         const formData = new FormData(form);
         fetch("./controlador/registrar-cochera.php", {
             method: "POST",
@@ -506,6 +510,20 @@ try {
 
   document.getElementById('btnBuscarVehiculo').addEventListener('click', buscarVehiculo);
   /* document.getElementById('btnBuscarConductor').addEventListener('click', buscarConductor); */
+
+  document.getElementById('toggleFormBtn').addEventListener('click', function() {
+    const vehiculoFieldset = document.getElementById('fieldsetVehiculo');
+    const conductorFieldset = document.getElementById('fieldsetConductor');
+    if (vehiculoFieldset.style.display !== 'none') {
+      vehiculoFieldset.style.display = 'none';
+      conductorFieldset.style.display = '';
+      this.textContent = 'Ver Vehículo';
+    } else {
+      vehiculoFieldset.style.display = '';
+      conductorFieldset.style.display = 'none';
+      this.textContent = 'Ver Conductor';
+    }
+  });
 
   // Poner hora y fecha actual
   function fechaActual() {
